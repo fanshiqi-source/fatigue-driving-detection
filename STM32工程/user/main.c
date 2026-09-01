@@ -14,97 +14,86 @@
 #include "wifi.h"
 #include "rtc.h"
 #include "car.h"
+
 int socks = 0;
 extern int tcpflag;
+
 int main(void)
 {
-	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);//�жϷ���
-  SysTick_Config(72000);//ϵͳ�δ�ʱ����ʼ��
-	Led_Config();//LED��ʼ��
-	Key_Config();//������ʼ��
-	Usart1_Config(115200);//����1��ʼ��
-	Beep_Config();//��������ʼ��
-	Rgb_Config();//RGB�����ʼ��
-	Motor_Config(20000,72);//�������ʼ��
-	My1680_Config();//MY1680��ʼ��
-	TFTLCD_Init();//��Ļ��ʼ��
-	LCD_ShowPicture(20,30,200,200,(uint8_t *)gImage_car);//��ʾͼƬ
-	LCD_ShowStringAndHz(72,0,96,16,16,(u8*)"����������ѧ",0);//��ʾ����
-	LCD_ShowStringAndHz(72,17,96,16,16,(u8*)"123456",0);//��ʾ����
-	printf("����������ѧ\r\n");
-	RTC_Config();//RTC��ʼ������
-	socks = Wifi_Initialization(WIFI_NAME,WIFI_PASWD);//�����ȵ�
-	if(socks==0)
-	{
-		Delay_ms(3000);
-		LCD_Clear(WHITE);
-		LCD_ShowStringAndHz(80,10,128,16,16,(u8*)"����ƣ�ͼ��",0);
-	}
-	u8 keyvalue = 0;
-	//Play_42(66,1);//��һ�������ļ��кţ��ڶ��������������
-	while(1)
+  NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);          // 中断分组
+  SysTick_Config(72000);                                    // 系统滴答定时器 1ms
+  Led_Config();                                             // LED流水灯初始化
+  Key_Config();                                             // 按键初始化
+  Usart1_Config(115200);                                    // 调试串口1（115200波特率）
+  Beep_Config();                                            // 蜂鸣器初始化
+  Rgb_Config();                                             // RGB LED初始化
+  Motor_Config(20000, 72);                                  // 电机PWM初始化（20KHz）
+  My1680_Config();                                          // 语音模块初始化（UART4）
+  TFTLCD_Init();                                            // TFT-LCD初始化（FSMC接口）
+  LCD_ShowPicture(20, 30, 200, 200, (uint8_t *)gImage_car); // 开机logo
+  LCD_ShowStringAndHz(72, 0,  96, 16, 16, (u8*)"Fatigue Drive", 0);
+  LCD_ShowStringAndHz(72, 17, 96, 16, 16, (u8*)"Monitor", 0);
+  printf("Fatigue Monitor System boot ok\r\n");
+  RTC_Config();                                             // RTC实时时钟初始化
+  socks = Wifi_Initialization(WIFI_NAME, WIFI_PASWD);       // ESP8266 WiFi + TCP连服务器
+
+  if(socks == 0)
   {
-		
-		Led_Flow();
-		if(Wifi_Time>50)
-		{
-			if(tcpflag==1)
-			{
-				Wifi_Data_Parse();//���ݷ���
-			}
-			Wifi_Time = 0;
-		}
-		if(Publish_Time>5)
-		{
-			if(tcpflag==1)
-			{
-				DatatoBaFa();//�����ϱ�
-			}
-			Publish_Time = 0;
-		}
-		if(Rtc_Time>1000)
-		{
-		
-			GetRtcTime();//��ʾʱ��
-			Rtc_Time = 0;
-		}
-		
-		
-		
-		
-		
-		if(Key_Time>10)
-		{
-			keyvalue=Get_Keyvalue();
-			Key_Time = 0;
-		}	
-		if(Dht_Time>1000)
-		{
-			DHT11_GetValue();//��ȡ��ʪ������
-			Dht_Time = 0;
-		}
-		
-		if(keyvalue==1)
-		{
-			BEEP_ON;
-			R_ON;
-			LED4_ON;
-			Motor_Start(900);//����������
-		}else if(keyvalue==2)
-		{
-			BEEP_OFF;
-			R_OFF;
-			Motor_Stop();
-		}
-		
-	}
+    Delay_ms(3000);
+    LCD_Clear(WHITE);
+    LCD_ShowStringAndHz(80, 10, 128, 16, 16, (u8*)"System Ready", 0);
+  }
+
+  u8 keyvalue = 0;
+
+  while(1)
+  {
+    Led_Flow();                                             // LED流水灯（周期指示灯）
+
+    if(Wifi_Time > 50)                                      // 50ms: 解析TCP下发指令
+    {
+      if(tcpflag == 1) { Wifi_Data_Parse(); }
+      Wifi_Time = 0;
+    }
+
+    if(Publish_Time > 5)                                    // 5s: 上报一次状态到巴法云
+    {
+      if(tcpflag == 1) { DatatoBaFa(); }
+      Publish_Time = 0;
+    }
+
+    if(Rtc_Time > 1000)                                     // 1s: 刷新LCD时间显示
+    {
+      GetRtcTime();
+      Rtc_Time = 0;
+    }
+
+    if(Key_Time > 10)                                       // 10ms: 按键扫描
+    {
+      keyvalue = Get_Keyvalue();
+      Key_Time = 0;
+    }
+
+    if(Dht_Time > 1000)                                     // 1s: DHT11温湿度采样
+    {
+      DHT11_GetValue();
+      Dht_Time = 0;
+    }
+
+    // 按键1（测试用）手动触发报警
+    if(keyvalue == 1)
+    {
+      BEEP_ON;
+      R_ON;
+      LED4_ON;
+      Motor_Start(900);
+    }
+    // 按键2（测试用）解除报警
+    else if(keyvalue == 2)
+    {
+      BEEP_OFF;
+      R_OFF;
+      Motor_Stop();
+    }
+  }
 }
-
-
-
-
-
-
-
-
-

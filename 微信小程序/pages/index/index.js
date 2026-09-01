@@ -3,16 +3,16 @@ const app = getApp()
 
 Page({
   data: {
-    uid: "451a7be4d10e4f0ca7ccc1e0ff8b666d", // 巴法云用户密钥
+    uid: "4ae22719b5fb48c2ad2de96371ac3386", // 巴法云用户密钥（与STM32/PC端一致）
     chargetopic: "car", // 传输主题
     device_status: "离线",
+    temp: "",
     perstat: "", // 驾驶状态
     baojing: "", // 报警状态
     l9stat: "", // 震动状态
-    temp: "", // 车内温度
-    dataTime: "", // 数据上传时间
-    lastVibrateTime: 0, // 记录上次震动时间
-    isVibrating: false, // 标记是否正在震动中
+    dataTime: "",
+    lastVibrateTime: 0,
+    isVibrating: false,
   },
 
   onLoad() {
@@ -54,15 +54,12 @@ Page({
         'content-type': "application/x-www-form-urlencoded"
       },
       success(res) {
-        if (res.data.msg.indexOf("#") !== -1) {
+        if (res.data.msg && res.data.msg.indexOf("#") !== -1) {
           var all_data_arr = res.data.msg.split("#");
-          console.log(all_data_arr)
 
-          // 驾驶状态判断
           let perstatText = "正常"
           if (all_data_arr[1] == 1) {
             perstatText = "疲劳驾驶"
-            // 震动逻辑：检测到疲劳驾驶且不在震动中，触发5秒震动
             const now = Date.now()
             if (now - that.data.lastVibrateTime > 10000 && !that.data.isVibrating) {
               that.setData({ isVibrating: true })
@@ -71,17 +68,14 @@ Page({
             }
           }
 
-          // 报警状态判断
           let baojingText = all_data_arr[2] == 0 ? "未报警" : "已报警"
-          // 震动状态判断
           let l9statText = all_data_arr[3] == 0 ? "未震动" : "震动中"
 
-          // 更新页面数据
           that.setData({
             perstat: perstatText,
             baojing: baojingText,
             l9stat: l9statText,
-            temp: all_data_arr[4],
+            temp: all_data_arr[4] || "",
             dataTime: res.data.time
           })
         }
@@ -89,7 +83,6 @@ Page({
     })
   },
 
-  // 持续5秒的震动函数（通过循环短震动实现）
   vibrateFor5Seconds() {
     const that = this
     const totalDuration = 5000
@@ -107,6 +100,20 @@ Page({
     }
 
     vibrateLoop()
-    console.log("开始5秒震动提醒")
+  },
+
+  LedSendMsg(msg) {
+    wx.request({
+      url: 'https://api.bemfa.com/api/device/v1/data/1/push/get/?',
+      data: {
+        uid: this.data.uid,
+        topic: this.data.chargetopic,
+        msg: msg
+      },
+      header: {
+        'content-type': "application/x-www-form-urlencoded"
+      },
+      success(res) { }
+    })
   },
 })

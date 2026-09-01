@@ -6,64 +6,52 @@
 #include "my1680.h"
 #include "beep.h"
 #include "rtc.h"
-//wifiÓÃ2.4GÆµ¶Î
-#define WIFI_NAME "F666"			//WifiÃû³Æ
-#define WIFI_PASWD "12345678"	//WifiÃÜÂë
-#define PRIVATE_KEY "4ae22719b5fb48c2ad2de96371ac3386"	//°Í·¨ÔÆË½Ô¿
-#define SUBJECT "xinlv"					//Ö÷ÌâÃû×Ö£¬Ó¢ÎÄ
-#define S_IP "192.168.163.14"
-#define S_PORT 6666
-#define MAX_TEST_SIZE	10
-#define WIFI_MAX_BUFF_SIZE	4096
+
+// WiFi 2.4Gé¢‘æ®µé…ç½®
+#define WIFI_NAME "F666"          // WiFiè´¦å·ï¼ˆå¿…é¡»2.4Gé¢‘æ®µï¼Œé¿å…ä¸­æ–‡å’Œç‰¹æ®Šç¬¦å·ï¼‰
+#define WIFI_PASWD "12345678"     // WiFiå¯†ç 
+#define S_IP    "192.168.163.14"  // è¿è¡ŒPCç«¯ç¨‹åºçš„ç”µè„‘IPï¼ˆå±€åŸŸç½‘ï¼‰
+#define S_PORT  6666              // TCPæœåŠ¡å™¨ç«¯å£ï¼ˆå’ŒPCç«¯ä¿æŒä¸€è‡´ï¼‰
+
+#define MAX_TEST_SIZE     10
+#define WIFI_MAX_BUFF_SIZE 4096
 #define RXMAX  1024
 
 #define HAL_Delay(x)  Delay_nms(x)
 
-#define WIFIAPDATAADDR     0x00  //´æ·ÅÊÖ»úAPP·¢ËÍ¹ıÀ´µÄÊı¾İ
-
-
 enum{
-WIFI_ACK_OK,WIFI_ACK_ERROR
+  WIFI_ACK_OK,
+  WIFI_ACK_ERROR
 };
 
 typedef struct{
-	uint8_t rxbuff[RXMAX];//½ÓÊÕÊı¾İ»º´æ
-	uint16_t rxcount;   //½ÓÊÕµÄÊıÁ¿
-	uint8_t rxover;   //½ÓÊÜÍê³É±êÖ¾
-	uint8_t txbuff[RXMAX];//½ÓÊÕÊı¾İ»º´æ
-	uint8_t is_fatigue_detected;
-}__MESSAGE;
+  uint8_t  rxbuff[RXMAX];     // æ¥æ”¶æ•°æ®ç¼“å†²åŒº
+  uint16_t rxcount;           // å·²æ¥æ”¶å­—èŠ‚æ•°
+  uint8_t  rxover;            // ä¸€å¸§æ¥æ”¶å®Œæˆæ ‡å¿—
+  uint8_t  txbuff[RXMAX];     // å‘é€æ•°æ®ç¼“å†²åŒº
+  uint8_t  is_fatigue_detected;  // ç–²åŠ³çŠ¶æ€æ ‡å¿—ï¼ˆ1ç–²åŠ³ï¼Œ0æ­£å¸¸ï¼‰
+} __MESSAGE;
 
 extern __MESSAGE wifimessage;
 
-
-//½âÎö½á¹û½á¹¹Ìå
-typedef struct {
-    uint16_t pan_angle;   // ×óÓÒ¶æ»ú½Ç¶È£¨AXXX£©
-    uint16_t tilt_angle;  // ÉÏÏÂ¶æ»ú½Ç¶È£¨YXXX£©
-    uint8_t valid;        // Êı¾İÊÇ·ñÓĞĞ§£¨1=ÓĞĞ§£¬0=ÎŞĞ§£©
-} ServoAngles;
-
-
-extern uint8_t wifi_data;
+extern uint8_t  wifi_data;
 extern uint16_t wifi_recv_count;
 extern uint16_t wifi_recv_len;
-extern uint8_t wifi_SendData_buff[WIFI_MAX_BUFF_SIZE];
-extern uint8_t wifi_RecvData_buff[WIFI_MAX_BUFF_SIZE];
+extern uint8_t  wifi_SendData_buff[WIFI_MAX_BUFF_SIZE];
+extern uint8_t  wifi_RecvData_buff[WIFI_MAX_BUFF_SIZE];
 
-
-void Wifi_Config(void);
-void Wifi_SendStr(char * str);
-void Wifi_SendBuff(uint8_t * buff, uint16_t len);
-char * FindStr(char* dest, char* src, uint16_t retry_nms);
-void Wifi_CloseTransmission(void);
-uint8_t Wifi_OpenTransmission(void);
-void Clear_BuffData(void);
-uint8_t Wifi_ConnectServer(char* mode, char* ip, uint16_t port);
-ServoAngles parse_servo_data(uint8_t *buff);
-uint8_t Wifi_Initialization(char * SSID, char * PWD);
-void DatatoBaFa(void);
+void     Wifi_Config(void);
+void     Wifi_SendStr(char *str);
+void     Wifi_SendBuff(uint8_t *buff, uint16_t len);
+char   * FindStr(char *dest, char *src, uint16_t retry_nms);
+void     Wifi_CloseTransmission(void);
+uint8_t  Wifi_OpenTransmission(void);
+void     Clear_BuffData(void);
+uint8_t  Wifi_ConnectServer(char *mode, char *ip, uint16_t port);
+uint8_t  Wifi_Initialization(char *SSID, char *PWD);
+void     DatatoBaFa(void);
 uint16_t Get_Socket_Data(void);
-void Wifi_Data_Parse(void);
-int extractTime(const char *recvData);
+void     Wifi_Data_Parse(void);
+int      extractTime(const char *recvData);
+
 #endif
