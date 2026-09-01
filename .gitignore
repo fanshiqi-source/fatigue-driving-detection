@@ -1,0 +1,43 @@
+# Keil编译产物
+*.o
+*.crf
+*.d
+*.axf
+*.hex
+*.htm
+*.lnp
+*.sct
+*.lst
+*.map
+*.build_log.htm
+*.iex
+*.dep
+*.bak
+
+# Keil用户配置
+*.uvguix.*
+
+# 调试配置
+DebugConfig/
+
+# 编译输出目录
+Objects/
+Listings/
+
+# RTE目录
+RTE/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.vscode/
+
+# 临时文件
+*.log
+*.tmp
+
+# 系统文件
+.DS_Store
+Thumbs.db
